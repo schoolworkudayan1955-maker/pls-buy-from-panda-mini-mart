@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Panda Mini Mart</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background-color: #f4f4f4;
+    }
+    button {
+      margin: 5px;
+      padding: 10px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 100px;
+    }
+    .hidden {
+      display: none;
+    }
+    button:hover {
+      background-color: #6f8870;
+      transform: scale(1.05);
+      transition: background-color 0.3s, transform 0.3s;
+      border-radius: 5px;
+    }
+    .restaurant, .menu, .cart, .order-form {
+      margin-bottom: 20px;
+      padding: 15px;
+      background-color: rgb(236, 202, 239);
+      border-radius: 5px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .menu-item {
+      border-bottom: 1px solid #ddd;
+      padding: 10px 0;
+    }
+    h1, h2 {
+      color: #333;
+      text-align: center;
+      font: italic;  
+    }
+    .qty-btn {
+      margin-left: 10px;
+      background-color: #008CBA;
+    }
+    .clear-btn {
+      background-color: #f44336;
+    }
+    span.offer {
+      color: red;
+      font-weight: bold;
+    }
+
+  </style>
+</head>
+<body>
+  <h1>Panda Mini Mart</h1>
+
+  <div class="restaurant">
+    <h2>Select Restaurant</h2>
+    <button class="b1" onclick="showMenu('Pizza Hut')">Pizza Hut</button>
+    <button class="b1" onclick="showMenu('KFC')">KFC</button>
+    <button class="b1" onclick="showMenu('Burger House')">Burger House</button>
+    <button class="b1" onclick="showMenu('Sushi World')">Sushi World</button>
+    <button class="b1" onclick="showMenu('Burger King')">Burger King</button>
+    <button class="b1" onclick="showMenu('Kacchimama')">Kacchimama</button>
+  </div>
+
+  <div class="menu">
+    <h2 id="menuTitle">Menu</h2>
+    <div id="menuItems">Please select a restaurant to see the menu.</div>
+  </div>
+
+  <div class="cart">
+    <h2>Your Cart</h2>
+    <ul id="cartList"></ul>
+    <p id="total">Total: 0 Tk</p>
+    <button onclick="showOrderForm()">Place Order</button>
+    <button class="clear-btn" onclick="clearCart()">Clear Cart</button>
+  </div>
+
+  <div class="order-form hidden" id="orderForm">
+    <h2>Enter Your Details</h2>
+    <form onsubmit="submitOrder(event)">
+      <label>Mobile Number:</label>
+      <input type="text" id="mobile" required>
+
+      <label>Location:</label>
+      <input type="text" id="location" required>
+
+      <label>Email:</label>
+      <input type="email" id="email" required>
+
+      <button type="submit">Confirm Order</button>
+    </form>
+  </div>
+
+  <script>
+    let cart = [];
+
+    const restaurants = {
+      "Pizza Hut": [
+        { name: "Pepperoni Pizza", price: 300 },
+        { name: "Veggie Pizza", price: 280 },
+        { name: "Garlic Bread", price: 150 }
+      ],
+      "KFC": [
+        { name: "Fried Chicken Bucket", price: 500 },
+        { name: "Zinger Burger", price: 250 }
+      ],
+      "Burger House": [
+        { name: "Cheeseburger", price: 180 },
+        { name: "Veggie Burger", price: 150 },
+        { name: "Shawarma", price: 120 }
+      ],
+      "Sushi World": [
+        { name: "Salmon Roll", price: 300 },
+        { name: "Tuna Nigiri", price: 350 },
+        { name: "California Roll", price: 320 },
+        { name: "Miso Soup", price: 100 },
+        { name: "Eel Sushi", price: 400 }
+      ],
+      "Burger King": [
+        { name: "Whopper", price: 350 },
+        { name: "Onion Rings", price: 100 },
+        { name: "Chicken Royale", price: 250 }
+      ],
+      "Kacchimama": [
+        { name: "Kacchi Biryani", price: 5000, offer: 50 },
+        { name: "Shutki Fish", price: 350 },
+        { name: "Beef Bhuna", price: 300 },
+        { name: "Kacchimama special", price: 4000 },
+        { name: "Kacchimama family course", price: 5000 },
+        { name: "special golden kacchi biriani", price: 6000 }
+      ]
+    };
+
+    function showMenu(restaurant) {
+      let menuDiv = document.getElementById("menuItems");
+      document.getElementById("menuTitle").textContent = restaurant + " Menu";
+      menuDiv.innerHTML = "";
+      restaurants[restaurant].forEach(item => {
+        let div = document.createElement("div");
+        div.className = "menu-item";
+        let offerText = item.offer ? ` (Offer: ${item.offer}% off)` : '';
+        div.innerHTML = `<h3>${item.name}${offerText}</h3><p>Price: ${item.price} Tk</p><button onclick=\"addToCart('${item.name}', ${item.price})\">Add to Cart</button>`;
+        menuDiv.appendChild(div);
+      });
+    }
+
+    function addToCart(name, price) {
+      let existing = cart.find(item => item.name === name);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ name: name, price: price, qty: 1 });
+      }
+      updateCart();
+    }
+
+    function updateCart() {
+      let list = document.getElementById("cartList");
+      list.innerHTML = "";
+      let total = 0;
+      cart.forEach((item, index) => {
+        total += item.price * item.qty;
+        let li = document.createElement("li");
+        li.innerHTML = `${item.name} - ${item.price} Tk x ${item.qty} <button class='qty-btn' onclick='changeQty(${index}, -1)'>-</button><button class='qty-btn' onclick='changeQty(${index}, 1)'>+</button>`;
+        list.appendChild(li);
+      });
+      document.getElementById("total").textContent = "Total: " + total + " Tk";
+    }
+
+    function changeQty(index, delta) {
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) cart.splice(index, 1);
+      updateCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      updateCart();
+    }
+
+    function showOrderForm() {
+      if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+      }
+      document.getElementById("orderForm").classList.remove("hidden");
+    }
+
+    function submitOrder(event) {
+      event.preventDefault();
+      let phone = document.getElementById("mobile").value;
+      let location = document.getElementById("location").value;
+      let email = document.getElementById("email").value;
+
+      alert(`Thank you for your order from Panda Worder!\nMobile: ${phone}\nLocation: ${location}\nEmail: ${email}`);
+      clearCart();
+      document.getElementById("orderForm").classList.add("hidden");
+      document.querySelector("form").reset();
+    }
+  </script>
+</body>
+</html>
